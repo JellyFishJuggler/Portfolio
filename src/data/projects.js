@@ -9,50 +9,205 @@
  * title     (required) display title
  * category  (required) short descriptor shown on the listing card
  * mark      (required) 2–3 glyph cover label, used when there is no `cover`
- * cover     cover image path; omit to render the typographic `mark` tile
- * hero      case-study hero image path; omit to render the typographic tile
- * meta      { context, role, year, duration, status } — status/role are free text
+ * cover     cover image path; omit (or no file on disk) to render the
+ *           typographic `mark` tile — see "Images" below
+ * hero      case-study hero image path; same rule as `cover`
+ * shots     [{ src, alt }] product screenshots, derived from files on disk
+ * meta      { context, role, year, duration, status } — status/role are free
+ *           text; a missing or empty field is skipped by the renderers,
+ *           never invented here
  * stack     string[] tool names
- * links     { github?, demo?, report? } — only render what is present
- * metrics   [{ value, label }] headline results, rendered under the meta row
- * sections  ordered blocks; empty/absent renders ComingSoon
+ * links     { github?, demo?, api?, video?, report? } — only render what
+ *           is present
+ * metrics   [{ value, label }] the project's three key numbers, rendered
+ *           on the deck's numbers slide. Caveats that qualify a number
+ *           live in its label (or the slide's `note`), never in a footnote
+ *           the reader has to hunt for.
+ * slides    ordered pitch-deck blocks, one idea each:
+ *             hook        { heading, body }  — one line + cover
+ *             problem     { heading, body }
+ *             solution    { heading, body }
+ *             architecture{ heading, body?, nodes: [{ title, sub, active? }] }
+ *                        — rendered by the shared Minimal Pipeline Rail;
+ *                          `active` fills exactly one step's marker
+ *             shots       { heading }        — rendered only when files exist
+ *             numbers     { heading, note? } — reads top-level `metrics`
+ *             decisions   { heading, items: [{ label, body }], note? }
+ *             limitations { heading, body }
+ *             links       { heading, body? } — reads top-level `links`
+ *           Body copy is kept to roughly 40 words per slide.
+ * sections  legacy narrative blocks (see SectionRenderer's registry).
+ *           Projects with `slides` render as a deck; `sections` remains
+ *           as a fallback for entries without a deck.
  * order     optional sort key, ascending
  *
- * A `metrics` block also exists for results that belong partway through the
- * narrative. Don't use both for the same numbers — top-level `metrics` is
- * rendered in the masthead.
+ * Images
+ * ------
+ * `public/img/projects/<slug>/cover.webp` is used as both the listing
+ * cover and the case-study hero. `01.webp` / `02.webp` in the same folder
+ * become the product-screenshot slide. Existence is resolved at build
+ * time with the glob below: a file that is not on disk contributes
+ * nothing, so a missing asset renders the typographic tile or skips the
+ * slide entirely — never a placeholder box naming a missing file.
  *
- * Section block types (see SectionRenderer's registry):
- *   { type: "marquee",   title }
- *   { type: "rows",      rows: [{ label, body }] }
- *   { type: "media",     src, path, alt, caption, aspect, fit }
- *                            src may be null; `path` names the expected
- *                            asset and is what the placeholder shows.
- *   { type: "metrics",   items: [{ value, label }] }
- *   { type: "table",     caption, columns, rows, highlightRow }
- *   { type: "code",      caption, language, code }
- *   { type: "decisions", title, items: [{ label, body }] }
- *
- * Every figure below is taken from the project's own README and evaluation
+ * Every figure below is taken from the project's own README / evaluation
  * output. Nothing is estimated, and where a number is a weak claim it is
- * labelled as such rather than dropped.
+ * labelled as such rather than dropped. Roles are stated only where the
+ * source (or the author) states them.
  */
 
+let PROJECT_IMAGE_KEYS = new Set();
+try {
+  /* Vite-only API: in plain Node (the sitemap script) `import.meta.glob`
+     is undefined and the call throws — caught here, images stay null.
+     Only the keys are used, as an existence check: the wired path is the
+     literal public URL (`/img/projects/<slug>/<file>`), not the hashed
+     asset URL a `?url` import would produce. */
+  PROJECT_IMAGE_KEYS = new Set(
+    Object.keys(
+      import.meta.glob("/public/img/projects/*/*.webp", {
+        eager: true,
+        query: "?url",
+        import: "default",
+      }),
+    ),
+  );
+} catch {
+  PROJECT_IMAGE_KEYS = new Set();
+}
+
+const projectImage = (slug, file) =>
+  PROJECT_IMAGE_KEYS.has(`/public/img/projects/${slug}/${file}`)
+    ? `/img/projects/${slug}/${file}`
+    : null;
+
+const projectShots = (slug, title, alts = []) =>
+  ["01.webp", "02.webp"]
+    .map((file, i) => ({
+      src: projectImage(slug, file),
+      alt: alts[i] ?? `${title} — product screenshot ${i + 1}`,
+    }))
+    .filter((shot) => shot.src);
+
 export const projects = [
+  {
+    slug: "aquis",
+    title: "AQUIS",
+    category: "Groundwater Monitoring & Forecasting",
+    mark: "AQ",
+    cover: projectImage("aquis", "cover.webp"),
+    hero: projectImage("aquis", "cover.webp"),
+    shots: projectShots("aquis", "AQUIS", [
+      "AQUIS mobile app screens — station map, station list, ML assistant, station status, and 30-day forecast",
+    ]),
+    meta: {
+      context:
+        "Groundwater monitoring and forecasting: pooled XGBoost 30-day forecasts with calibrated uncertainty for Uttar Pradesh telemetry stations.",
+      /* role: not supplied — left unset rather than invented. */
+      status: "Reference implementation — not deployed",
+    },
+    stack: ["Python", "XGBoost", "scikit-learn", "Flask", "Streamlit"],
+    links: {
+      github: "https://github.com/JellyFishJuggler/AQUIS",
+    },
+    metrics: [
+      {
+        value: "+1.8%",
+        label:
+          "stride RMSE vs persistence — 2.339 m vs 2.382 m. Only about 2% better: persistence is a hard baseline.",
+      },
+      {
+        value: "600",
+        label:
+          "modelled stations (of 1,353 telemetry stations, 29 districts) passing the full-2026 quality rule",
+      },
+      {
+        value: "0.908",
+        label:
+          "quantile coverage on stride windows (target 90%); median half-width 1.025 m",
+      },
+    ],
+    slides: [
+      {
+        kind: "hook",
+        heading: "Thirty-day groundwater forecasts, with uncertainty you can check.",
+        body: "AQUIS turns six-hourly UP telemetry into 30-day groundwater forecasts with calibrated q05/q50/q95 bands — one pooled model, honest evaluation. Team project at BPIT, Rohini.",
+      },
+      {
+        kind: "problem",
+        heading: "Most groundwater data isn't real-time.",
+        body: "Uttar Pradesh groundwater is mostly measured manually, a few times a year. Only 1,353 telemetry stations across 34 of ~75 districts report every six hours; the rest cannot be forecast from live data.",
+      },
+      {
+        kind: "solution",
+        heading: "One pooled model, thirty days ahead.",
+        body: "A single XGBoost model trained across 600 quality-filtered stations predicts the 30-day change from today's reading — never predicting the anchor — with calibrated quantile bands, plus a station-locked assistant answering from pre-computed station facts.",
+      },
+      {
+        kind: "architecture",
+        heading: "From telemetry to forecast.",
+        body: "Features use past data only; splits are purged at the target time so nothing leaks across the boundary. A 13-check regression gate (python -m ml.checks.gate_check) guards the frozen baselines.",
+        nodes: [
+          { title: "6-hourly feeds", sub: "NWIC water-level telemetry" },
+          { title: "Quality & spike filter", sub: "1,353 → 600 stations" },
+          { title: "XGBoost + quantile intervals", sub: "30-day delta · q05/q50/q95", active: true },
+          { title: "13-check gate", sub: "ml.checks.gate_check" },
+          { title: "Reference output", sub: "forecasts & fleet scan" },
+        ],
+      },
+      { kind: "shots", heading: "The product, as built." },
+      {
+        kind: "numbers",
+        heading: "Better than persistence — barely.",
+        note: "Evaluation uses non-overlapping stride windows; effective sample size is adjusted for autocorrelation (lag-1 ACF 0.858).",
+      },
+      {
+        kind: "decisions",
+        heading: "Hard decisions, kept honest.",
+        items: [
+          {
+            label: "Leakage-safe validation",
+            body: "Target-time purge at split boundaries, non-overlap stride scoring, and effective sample size adjusted for autocorrelation — overlapping 30-day windows would flatter every model.",
+          },
+          {
+            label: "Pooled, anchored forecasts",
+            body: "One model across all stations predicts change from today's measured level. The anchor is observed, never predicted, so errors can't compound step by step.",
+          },
+          {
+            label: "Rejected models stay in the write-up",
+            body: "SARIMA under-covered PICP90 and blending gave no gain; GPR extrapolated catastrophically (R² −401 on 2026). Both documented, neither shipped.",
+          },
+        ],
+      },
+      {
+        kind: "limitations",
+        heading: "Where this stops.",
+        body: "Telemetry reaches 34 of ~75 districts — unmonitored districts can't be forecast. A ~2% edge over persistence may not survive regime shift. This is a reference implementation, not a deployed service.",
+      },
+      {
+        kind: "links",
+        heading: "The code.",
+        body: "Model pipeline, API and dashboards in one repository.",
+      },
+    ],
+    order: 2,
+  },
   {
     slug: "upi-fraud-detection",
     title: "UPI Fraud Risk Manager",
     category: "Fraud Detection",
     mark: "UPI",
-    cover: null,
-    hero: null,
+    cover: projectImage("upi-fraud-detection", "cover.webp"),
+    hero: projectImage("upi-fraud-detection", "cover.webp"),
+    shots: projectShots("upi-fraud-detection", "UPI Fraud Risk Manager", [
+      "UPI Fraud Risk Dashboard in Streamlit — a scored transaction, locked 0.64 threshold, no flag",
+    ]),
     meta: {
       context:
         "End-to-end fraud risk scoring for UPI-style mobile-money transactions, built on the PaySIM simulated dataset — roughly 6.3M transactions in which fraud is about 0.1% of all volume.",
       role:
         "Sole author for the modelling pipeline, evaluation protocol and write-up. The Streamlit demo layer was built with AI assistance.",
       year: "2026",
-      duration: "",
       status: "Live on Streamlit Community Cloud",
     },
     stack: ["Python", "XGBoost", "Pandas", "NumPy", "Streamlit"],
@@ -65,263 +220,280 @@ export const projects = [
       { value: "88.65%", label: "Fraud precision" },
       { value: "11", label: "Fraud cases missed, of 1,643" },
     ],
-    sections: [
-      { type: "marquee", title: "The transaction that shouldn't exist" },
+    slides: [
       {
-        type: "rows",
-        rows: [
-          {
-            label: "The problem",
-            body: "Fraud is a tiny fraction of total volume, so the two error types cost very different amounts. A false negative is direct fraud exposure; a false positive costs analyst review capacity and adds friction for an innocent customer. Accuracy alone is useless here — a model that predicts “not fraud” for everything scores 99.9% and catches nothing. So the pipeline optimises the precision/recall trade-off for the fraud class instead.",
-          },
-        ],
+        kind: "hook",
+        heading: "Catching fraud without crying wolf.",
+        body: "End-to-end fraud risk scoring for UPI-style transactions on the PaySIM simulated dataset — about 6.3M transactions, fraud near 0.1%.",
       },
       {
-        type: "rows",
-        rows: [
-          {
-            label: "Features",
-            body: "The base transaction fields, plus two engineered signals. `balanceErrorOrig` measures the balance discrepancy on the origin side — `(oldbalanceOrg − newbalanceOrig) − amount` — and anything non-zero means the balance update is inconsistent with the amount moved. `amountToBalanceRatio` compares the transaction size to the originating balance. Transaction type is one-hot encoded.",
-          },
-        ],
+        kind: "problem",
+        heading: "Accuracy lies at 0.1% fraud.",
+        body: "A model predicting 'never fraud' scores 99.9% and catches nothing. Misses are direct exposure; false alarms burn analyst capacity and punish innocent customers. So we optimise the fraud-class trade-off, not accuracy.",
       },
       {
-        type: "rows",
-        rows: [
-          {
-            label: "Honest threshold selection",
-            body: "The decision threshold was chosen on out-of-fold predictions — predictions made by fold models on data those models never saw — by maximising F2. That threshold was then locked at 0.64 and frozen before the final evaluation, which ran exactly once, on a 20% stratified test set that stayed untouched throughout development.",
-          },
-        ],
+        kind: "solution",
+        heading: "Score, lock the threshold, test once.",
+        body: "XGBoost on balance-discrepancy features. Threshold chosen on out-of-fold predictions by maximising F2, locked at 0.64, then evaluated exactly once on an untouched 20% stratified test set.",
       },
       {
-        type: "table",
-        caption: "Final evaluation on the untouched held-out test set (1,272,524 transactions, locked threshold 0.64).",
-        columns: ["Metric", "Value"],
-        rows: [
-          { cells: ["Accuracy", "99.982%"] },
-          { cells: ["Fraud precision", "88.65%"] },
-          { cells: ["Fraud recall", "99.33%"], highlight: true },
-          { cells: ["Fraud F1", "93.69%"] },
-          { cells: ["Fraud F2", "96.99%"] },
+        kind: "architecture",
+        heading: "From transaction to review flag.",
+        body: "The deployed app flags transactions for human review — wording deliberate, since a flag is not proof of fraud.",
+        nodes: [
+          { title: "Transaction fields", sub: "amount, type, balances" },
+          { title: "Feature engineering", sub: "balance-error signals" },
+          { title: "XGBoost", sub: "scale_pos_weight for imbalance", active: true },
+          { title: "Locked threshold", sub: "0.64 from out-of-fold F2" },
+          { title: "Review flag", sub: "Streamlit demo" },
         ],
       },
+      { kind: "shots", heading: "The product, as built." },
       {
-        type: "table",
-        caption: "Confusion matrix on the same held-out set.",
-        columns: ["", "Predicted genuine", "Predicted fraud"],
-        rows: [
-          { cells: ["Actual genuine", "TN = 1,270,672", "FP = 209"] },
-          { cells: ["Actual fraud", "FN = 11", "TP = 1,632"], highlight: true },
-        ],
+        kind: "numbers",
+        heading: "99% of fraud caught, in simulation.",
+        note: "PaySIM is simulated data — results may not transfer to real UPI traffic, where fraud typologies differ and adapt.",
       },
       {
-        type: "rows",
-        rows: [
-          {
-            label: "What the errors cost",
-            body: "The 209 false positives carry about ₹30.9M in transaction value and average ₹147,728 each. The 11 false negatives carry about ₹1.99M and average ₹181,238. These are indicative exposures, not realised losses — a flagged genuine transaction is not a loss, it is review friction, and whether missed fraud becomes an actual loss depends on recovery, liability rules and timing.",
-          },
-        ],
-      },
-      {
-        type: "rows",
-        rows: [
-          {
-            label: "Explainability",
-            body: "Both XGBoost gain-based feature importance and permutation importance (F1 scoring) on the held-out set put `amountToBalanceRatio`, `newbalanceOrig` and `oldbalanceDest` at the top. Transactions that drain an account or leave inconsistent balances carry more fraud signal — but these are associations, not causal claims. A legitimate large transfer can share exactly the same pattern.",
-          },
-        ],
-      },
-      {
-        type: "decisions",
-        title: "What went wrong first",
+        kind: "decisions",
+        heading: "What went wrong first.",
         items: [
           {
             label: "SMOTE crashed the process",
-            body: "Full-data SMOTE combined with 5-fold stratified cross-validation ran out of memory and crashed — oversampling a multi-million-row dataset multiplied the working set well past what the machine could hold. The final pipeline handles imbalance inside XGBoost with `scale_pos_weight` instead, at zero extra memory cost. The abandoned runs are kept in `archive/` rather than deleted.",
+            body: "Full-data SMOTE with 5-fold CV ran out of memory on millions of rows. The shipped pipeline uses scale_pos_weight inside XGBoost instead — imbalance handled at zero extra memory.",
           },
           {
             label: "A silent labelling mismatch",
-            body: "An early version of the app labelled transaction types `CASH OUT` while training used `CASH_OUT`. Nothing errored — the one-hot features were simply zeroed out for those types. It was caught during testing and fixed.",
+            body: "The demo labelled types CASH OUT; training used CASH_OUT. Nothing errored — one-hot features silently zeroed. Caught in testing, fixed.",
           },
           {
-            label: "Model paths resolved against the CWD",
-            body: "Hardcoded relative model paths raised `FileNotFoundError` depending on where `streamlit run` was invoked from. Paths are now resolved relative to the script location.",
+            label: "Threshold discipline",
+            body: "Chosen on out-of-fold predictions only, frozen at 0.64 before the single final evaluation on data untouched throughout development.",
           },
         ],
       },
       {
-        type: "rows",
-        rows: [
-          {
-            label: "Limitations",
-            body: "PaySIM is a simulation, so results may not transfer to real UPI traffic, which has different fraud typologies and adversarial behaviour. Fraud patterns drift and a static model degrades as attackers adapt. The review-cost figures are illustrative assumptions, not operational data. The deployed app flags transactions for review rather than asserting that a transaction is fraudulent — that wording is deliberate.",
-          },
-        ],
-      },
-    ],
-    order: 1,
-    featured: true,
-  },
-  {
-    slug: "repo-reader",
-    title: "RepoReader",
-    category: "RAG · Codebase Q&A",
-    mark: "RAG",
-    cover: null,
-    hero: null,
-    meta: {
-      context:
-        "A retrieval-augmented assistant that clones any GitHub repository, indexes its code and docs, and answers questions about it in plain English.",
-      role: "Sole author — retrieval pipeline, CLI, and Streamlit interface.",
-      year: "2026",
-      duration: "",
-      status: "Live on Streamlit Community Cloud",
-    },
-    stack: ["Python", "LangChain", "Hugging Face", "Streamlit"],
-    links: {
-      github: "https://github.com/JellyFishJuggler/RepoReader",
-      demo: "https://reporeader-srijan.streamlit.app/",
-    },
-    metrics: [
-      { value: "384-dim", label: "Local embeddings — all-MiniLM-L6-v2" },
-      { value: "Llama 3.3 70B", label: "Chat model, via Together" },
-      { value: "4", label: "Chunks retrieved by default" },
-    ],
-    sections: [
-      { type: "marquee", title: "Ask any repository a question" },
-      {
-        type: "rows",
-        rows: [
-          {
-            label: "What it does",
-            body: "Point it at a GitHub URL or a local folder and it clones the repository, reads every supported file, indexes the contents, and answers questions grounded strictly in that code. When the answer isn't in the repository it replies “Not found in repository.” rather than improvising, and every answer is followed by the list of source files it was drawn from.",
-          },
-        ],
+        kind: "limitations",
+        heading: "Simulation limits claims.",
+        body: "PaySIM patterns may not transfer to real UPI traffic. Fraud drifts and a static model degrades as attackers adapt. Review-cost figures are indicative exposures, not realised losses.",
       },
       {
-        type: "rows",
-        rows: [
-          {
-            label: "The pipeline",
-            body: "Files are read, then split into 1,000-character chunks with a 200-character overlap so nothing meaningful is lost at a boundary. Each chunk is prefixed with `[filename: <name>]` so a question that mentions a file by name matches it. Chunks are embedded locally into 384-dimensional vectors, held in an in-memory vector store, and retrieved by cosine similarity against the embedded question.",
-          },
-        ],
-      },
-      {
-        type: "decisions",
-          title: "Design decisions",
-          items: [
-            {
-              label: "Notebook-aware parsing",
-              body: "`.ipynb` files are parsed cell-by-cell instead of being embedded as raw JSON, which otherwise fills the index with base64 image blobs, cell ids and rendered HTML that pollutes every retrieval.",
-            },
-            {
-              label: "A hallucination guardrail",
-              body: "The system prompt forbids the model from using anything outside the retrieved context, and the fallback response is fixed. Source attribution is attached deterministically after generation rather than asked of the model, so it can't be forgotten or hallucinated.",
-            },
-            {
-              label: "Local embeddings",
-              body: "Embeddings run locally with all-MiniLM-L6-v2 at no API cost, computed once per run. Only generation needs a hosted model.",
-            },
-            {
-              label: "Secrets resolved lazily",
-              body: "The Hugging Face token is read on the first question, trying the OS environment, then `st.secrets`, then a local `.env`. The same code therefore works locally and on Streamlit Community Cloud without edits, and the sidebar shows whether a token was found.",
-            },
-          ],
-        },
-      {
-        type: "rows",
-        rows: [
-          {
-            label: "Two ways to use it",
-            body: "An interactive REPL for follow-up questions, or `-q` for a single scripted answer. The Streamlit app runs the same pipeline as a chat interface, with the source files in an expandable panel and a slider controlling how much context reaches the model.",
-          },
-        ],
-      },
-    ],
-    order: 2,
-    featured: true,
-  },
-  {
-    slug: "ml-maths",
-    title: "ML Maths",
-    category: "Models From Scratch",
-    mark: "ML",
-    cover: null,
-    hero: null,
-    meta: {
-      context:
-        "Six machine learning algorithms implemented from scratch in NumPy and Pandas, with no scikit-learn in the algorithm layer. Each file is self-contained and paired with a test that scores it on unseen data.",
-      role: "Sole author — implementation, evaluation, and write-up.",
-      year: "2026",
-      duration: "",
-      status: "Ongoing",
-    },
-    stack: ["Python", "NumPy", "Pandas", "Matplotlib"],
-    links: {
-      github: "https://github.com/JellyFishJuggler/ml-maths",
-    },
-    metrics: [
-      { value: "6", label: "Models implemented from scratch" },
-      { value: "95.8%", label: "Logistic regression — test accuracy" },
-      { value: "0.9945", label: "Linear regression — test R²" },
-    ],
-    sections: [
-      { type: "marquee", title: "No sklearn — just the maths underneath" },
-      {
-        type: "rows",
-        rows: [
-          {
-            label: "Why",
-            body: "Library calls hide the part that matters. Writing each model out by hand — the gradient, the closed-form solution, the information gain — is the only way to actually know what the fitted object is doing. Every model here takes a DataFrame, exposes `fit()` and `predict()`, and runs as a standalone demo.",
-          },
-        ],
-      },
-      {
-        type: "table",
-        caption: "Score on data each model had never seen during training.",
-        columns: ["Model", "Type", "Metric", "Unseen-data score"],
-        rows: [
-          { cells: ["NaiveBayes", "Classification", "Accuracy", "86%"] },
-          { cells: ["LogisticRegression", "Classification", "Accuracy", "95.8%"], highlight: true },
-          { cells: ["LinearRegression", "Regression", "R²", "0.9945"] },
-          { cells: ["MultiLinearRegression", "Regression", "R²", "0.9912"] },
-          { cells: ["GradientDescent", "Regression", "R²", "0.9499"] },
-          { cells: ["iD3_decision_tree", "Classification", "Accuracy", "100%"] },
-        ],
-      },
-      {
-        type: "rows",
-        rows: [
-          {
-            label: "Evaluation protocol",
-            body: "Each model has a matching test file under `tests/` that scores it on a held-out split or on brand-new samples. For the spam classifier, the 86% is genuine test accuracy over 50 messages that never entered training — not the 100% the model scores on its own training set, which is just memorisation.",
-          },
-        ],
-      },
-      {
-        type: "decisions",
-          title: "Weak results, kept visible",
-        items: [
-          {
-            label: "Gradient descent under-converges",
-            body: "At the default learning rate of 1e-6 convergence is slow, so the learnt weights never reach the true values and its R² is the lowest of the three regression models. Raising the rate fixes it. The default is left as-is and documented rather than quietly tuned until the number looked better.",
-          },
-          {
-            label: "The decision tree's 100% is not real-world accuracy",
-            body: "The synthetic play-golf data is generated from a fixed rule with no noise, so the tree recovers that rule exactly and scores 100% on both train and test. On real, noisier data expect far lower. The README says so explicitly.",
-          },
-          {
-            label: "The tree plot is AI-generated",
-            body: "`plotTree()` in the ID3 demo is AI-generated code. Everything else in the repository is hand-written, and the README flags this one exception.",
-          },
-        ],
+        kind: "links",
+        heading: "Model, evaluation, demo.",
+        body: "Modelling pipeline, evaluation protocol and walkthrough.",
       },
     ],
     order: 3,
-    featured: true,
+  },
+  {
+    slug: "holkar",
+    title: "Holkar",
+    category: "AI Career Workspace",
+    mark: "HK",
+    cover: projectImage("holkar", "cover.webp"),
+    hero: projectImage("holkar", "cover.webp"),
+    shots: projectShots("holkar", "Holkar", [
+      "Holkar applications tracker — searchable table with inline status edits and CSV export",
+      "Holkar document library — uploaded files indexed as knowledge-base chunks",
+    ]),
+    meta: {
+      context:
+        "AI career workspace: application tracking plus a LangGraph agent over your résumés, JDs and application history.",
+      /* role: not supplied — left unset rather than invented. */
+      status: "Live at holkar.srijangupta.site",
+    },
+    stack: ["FastAPI", "React", "LangGraph", "PostgreSQL", "pgvector", "Gemini", "Ollama (optional)"],
+    links: {
+      github: "https://github.com/JellyFishJuggler/chatbot",
+      demo: "https://holkar.srijangupta.site",
+    },
+    metrics: [
+      {
+        value: "~0.7s",
+        label:
+          "text-thread load, down from ~3.5s; measured on localhost against Neon, so it includes the India-to-DB round trip",
+      },
+      {
+        value: "768-dim",
+        label:
+          "gemini-embedding-001 vectors in pgvector; ingested in 80-chunk batches to stay within Gemini's 100 RPM",
+      },
+      {
+        value: "8",
+        label:
+          "agent tools — document search, JD match, interview questions, application tracker, inline charts, long-term memory",
+      },
+    ],
+    slides: [
+      {
+        kind: "hook",
+        heading: "Your job search, in one workspace that remembers.",
+        body: "Holkar tracks applications, reads your résumés and job descriptions, and answers questions grounded in your own documents — from one Postgres database.",
+      },
+      {
+        kind: "problem",
+        heading: "The search lives in five places.",
+        body: "Applications sit in inboxes and spreadsheets; résumés and job descriptions sit in files. Comparing fit against a JD means re-uploading, re-reading and re-explaining — every time.",
+      },
+      {
+        kind: "solution",
+        heading: "Chat over your own documents.",
+        body: "A LangGraph agent (Gemini 2.5 Flash, optional Ollama fallback) searches indexed résumés and JDs, surfaces skill gaps, tracks applications, remembers preferences, and charts your history — scoped to your account.",
+      },
+      {
+        kind: "architecture",
+        heading: "One database under the whole workspace.",
+        body: "One Neon Postgres holds users, threads, memories, applications, vectors and agent checkpoints. Auth is Google Sign-In or Brevo email OTP, issued as JWT cookies.",
+        nodes: [
+          { title: "React + Vite UI", sub: "chat, library, threads" },
+          { title: "FastAPI + JWT auth", sub: "Google Sign-In · Brevo OTP" },
+          { title: "LangGraph Agent + Tools", sub: "Gemini 2.5 Flash · 8 tools", active: true },
+          { title: "PostgreSQL + pgvector", sub: "JSONB chat_threads cache" },
+          { title: "Inline charts & replies", sub: "Matplotlib · Seaborn PNGs" },
+        ],
+      },
+      { kind: "shots", heading: "The product, as built." },
+      {
+        kind: "numbers",
+        heading: "Fast where it counted.",
+        note: "Thread-load times are localhost measurements against Neon and include the network round trip; they are not production percentiles.",
+      },
+      {
+        kind: "decisions",
+        heading: "Decisions that made it fast enough.",
+        items: [
+          {
+            label: "History out of the checkpoints",
+            body: "Thread history moved into a chat_threads.messages JSONB column instead of deserialising LangGraph checkpoints on every switch. Legacy threads backfill lazily on first open.",
+          },
+          {
+            label: "One database, everything in it",
+            body: "Users, threads, memories, applications, vectors and checkpoints share a single Postgres — removing a separate vector store removed a whole moving part.",
+          },
+          {
+            label: "Throttle the embeddings",
+            body: "Batched at 80 chunks through embed_documents so ingestion stays under Gemini's 100 RPM free tier instead of dying on 429s.",
+          },
+        ],
+      },
+      {
+        kind: "limitations",
+        heading: "Known limits.",
+        body: "Chunking is fixed-word, not token-aware; auth endpoints have no rate limiting; the API has no automated tests or CI.",
+      },
+      {
+        kind: "links",
+        heading: "Try it, read the source.",
+        body: "Live demo and repository.",
+      },
+    ],
+    order: 1,
+  },
+  {
+    slug: "sarika",
+    title: "Sarika — Snapdeal Seller Assistant",
+    category: "Voice AI Key Account Manager",
+    mark: "SV",
+    cover: projectImage("sarika", "cover.webp"),
+    hero: projectImage("sarika", "cover.webp"),
+    shots: projectShots("sarika", "Sarika", [
+      "Sarika Seller Assistant home screen — voice mic button and live transcript panel; seller metrics not loaded",
+    ]),
+    meta: {
+      context:
+        "Snapdeal Seller Assistant — a voice AI Key Account Manager, built as a take-home assignment for Snapdeal on sample seller profiles. Not a shipped product.",
+      role: "LLM layer and a simple API around it; AI coding agents built the frontend, RAG fixes, voice integration fixes, and tool improvements.",
+      status: "Take-home assignment — sample data, not shipped",
+    },
+    stack: ["Python", "FastAPI", "Chroma", "scikit-learn", "Sarvam"],
+    links: {
+      github: "https://github.com/JellyFishJuggler/seller_dashboard",
+      demo: "https://seller-dashboard-1-rir3.onrender.com/",
+      api: "https://seller-dashboard-b7uw.onrender.com/",
+      video: "https://www.youtube.com/watch?v=-zqHr0rcGVI",
+    },
+    metrics: [
+      {
+        value: "15/15",
+        label:
+          "Hindi RAG cases passed the offline context-support check (expected concepts in top-4 retrieved chunks)",
+      },
+      {
+        value: "227",
+        label:
+          "knowledge-base chunks indexed from 25 Markdown files (1,000 chars, 200 overlap)",
+      },
+      {
+        value: "4",
+        label:
+          "sample seller profiles — SD-48213 Rajesh Garments, SD-52077 Meena Home Decor, SD-63190 Arjun Mobile Accessories, SD-12345 Srijan Apparel Studio",
+      },
+    ],
+    slides: [
+      {
+        kind: "hook",
+        heading: "An account manager you can talk to.",
+        body: "Sarika is a voice AI key-account manager for marketplace sellers — a take-home assignment for Snapdeal, not a shipped Snapdeal product. She converses in Hindi; the portal stays English. Runs on sample seller profiles.",
+      },
+      {
+        kind: "problem",
+        heading: "Advice without your numbers is generic.",
+        body: "Sellers need short, prioritised actions, not lectures — grounded in their sales, orders, cancellations and stock. This take-home runs on sample seller profiles, because no live Snapdeal data source is connected.",
+      },
+      {
+        kind: "solution",
+        heading: "Talk, get guidance, agree a follow-up.",
+        body: "She listens in Hindi, English or Hinglish and replies in conversational Hindi (Devanagari); the written portal stays English. She covers sales, orders, pricing, cancellations and stock alerts, confirms follow-ups as Pending/Completed/Cancelled, and saves transcripts and call summaries.",
+      },
+      {
+        kind: "architecture",
+        heading: "Voice in, tracked actions out.",
+        body: "Sample seller profiles are illustrative demo data — never live Snapdeal account data. Cancellation reasons stay separate from the monthly cancellation rate.",
+        nodes: [
+          { title: "Seller portal", sub: "browser voice + live transcript" },
+          { title: "Simple API", sub: "FastAPI routes & sessions" },
+          { title: "LLM + RAG", sub: "seller knowledge base" },
+          { title: "Sarvam Voice Layer", sub: "demo key · optional custom key", active: true },
+          { title: "Storage", sub: "transcripts, actions, summaries" },
+        ],
+      },
+      { kind: "shots", heading: "The product, as built." },
+      {
+        kind: "numbers",
+        heading: "Checked offline, not in production.",
+        note: "Retrieval support is not proven answer grounding; live Hindi and voice quality need manual Sarvam testing. Profiles are sample demo data — no live Snapdeal data.",
+      },
+      {
+        kind: "decisions",
+        heading: "Hard calls, honestly labelled.",
+        note: "Attribution: my part was the LLM layer and the API around it; AI coding agents built the frontend, these RAG fixes, the voice-integration fixes and tool improvements.",
+        items: [
+          {
+            label: "Fix retrieval for Devanagari",
+            body: "English TF-IDF returned arbitrary zero-similarity chunks for Hindi queries. Added Hindi term expansion, a 0.05 similarity floor, and a two-chunk-per-file cap.",
+          },
+          {
+            label: "No fake seller data",
+            body: "Sample records must never be read as an account. Unavailable endpoints return unavailable — the assistant says what it cannot see.",
+          },
+          {
+            label: "Sarvam, with a demo key",
+            body: "Powered by Sarvam AI with a demo key built in. Sellers can optionally save their own per-browser key in Settings, shown only as masked status.",
+          },
+        ],
+      },
+      {
+        kind: "limitations",
+        heading: "A take-home, with edges visible.",
+        body: "A take-home prototype running on sample seller profiles — not a shipped product, and no live Snapdeal data behind it. Retrieval is lexical TF-IDF, not embeddings. Offline checks verify retrieved context — not that every spoken answer follows it.",
+      },
+      {
+        kind: "links",
+        heading: "Try it, watch it, read it.",
+        body: "Hosted frontend and API, a video walkthrough, and the source code.",
+      },
+    ],
+    order: 4,
   },
 ];
 
@@ -329,6 +501,8 @@ export const projects = [
 export const allProjects = projects.map((p) => ({
   cover: null,
   hero: null,
+  shots: [],
+  slides: [],
   meta: {},
   stack: [],
   links: {},

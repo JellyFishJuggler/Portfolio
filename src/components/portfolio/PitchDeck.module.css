@@ -1,0 +1,176 @@
+/* Pitch-deck slides: one idea per screenful, large headlines, generous
+   air. Colours and type come from the shared theme tokens, so the deck
+   follows the light/dark toggle with no extra work. */
+
+.deck {
+  display: flex;
+  flex-direction: column;
+}
+
+.slide {
+  padding-block: clamp(56px, 9vw, 128px);
+  border-top: 1px solid var(--rule);
+}
+
+.hookSlide {
+  border-top: none;
+  padding-top: clamp(24px, 4vw, 48px);
+}
+
+.kicker {
+  margin: 0 0 var(--sp-24);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-title);
+  line-height: 1.02;
+  color: var(--fg);
+}
+
+.hookLine {
+  margin: var(--sp-24) 0 0;
+  max-width: 22ch;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-tight);
+  line-height: 1.15;
+  color: var(--fg);
+}
+
+.heading {
+  margin: 0;
+  max-width: 20ch;
+  font-size: clamp(1.9rem, 4vw, 3.75rem);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-title);
+  line-height: 1.08;
+  color: var(--fg);
+}
+
+.body {
+  margin: var(--sp-32) 0 0;
+  max-width: 34ch;
+  font-size: var(--fs-about-intro);
+  line-height: 1.45;
+  color: var(--body);
+}
+
+.cover {
+  margin-top: var(--sp-48);
+}
+
+.metaLine {
+  margin: var(--sp-24) 0 0;
+  max-width: var(--measure);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--body);
+}
+
+.metaLabel {
+  color: var(--muted-2);
+}
+
+.diagram {
+  margin-top: var(--sp-48);
+}
+
+.metricsWrap {
+  margin-top: var(--sp-48);
+}
+
+/* Caveats sit directly under the numbers they qualify. */
+.note {
+  margin: var(--sp-24) 0 0;
+  max-width: var(--measure);
+  font-size: var(--fs-label);
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+.decisions {
+  list-style: none;
+  margin: var(--sp-48) 0 0;
+  padding: 0;
+}
+
+.decision {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--sp-24);
+  padding: var(--sp-32) 0;
+  border-top: 1px solid var(--row-rule);
+}
+
+.decisionNum {
+  padding-top: var(--nudge-lg);
+  font-size: var(--fs-label);
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.decisionLabel {
+  display: block;
+  margin-bottom: var(--gap-sm);
+  font-size: var(--fs-h3);
+  font-weight: var(--w-medium);
+  letter-spacing: var(--track-tight);
+  color: var(--fg);
+}
+
+.decisionBody {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--body);
+}
+
+.shotsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: var(--sp-48);
+}
+
+/* Screenshots render at their natural aspect ratio: the image fills its
+   column edge to edge, so there are no empty side bars from a wider
+   fixed-ratio frame. A lone screenshot spans the full slide width. */
+.shotImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+.shotImg:only-child {
+  grid-column: 1 / -1;
+}
+
+.linksList {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-32);
+  margin: var(--sp-32) 0 0;
+  padding: 0;
+  font-size: var(--fs-body);
+}
+
+@media (max-width: 900px) {
+  .shotsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .decision {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: var(--sp-24);
+  }
+}

@@ -15,7 +15,7 @@ export const routeMeta = {
   "/portfolio": {
     title: "Portfolio — Srijan Gupta",
     description:
-      "Selected AI and machine learning projects: fraud detection, repository question-answering, and a from-scratch maths library — with the numbers behind each.",
+      "Selected AI and machine learning projects: groundwater forecasting, UPI fraud detection, an AI career workspace, and a voice seller assistant — with the numbers, and their caveats, behind each.",
   },
   "/contact": {
     title: "Contact — Srijan Gupta",

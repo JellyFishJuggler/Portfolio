@@ -15,32 +15,31 @@
  *
  * IMPORTANT — this is a temporary fallback. The repository does not contain
  * the transparent cutout portrait shown in the design reference, so this
- * points at the only portrait asset available, `public/img/pfp.png`.
+ * points at the only portrait asset available, `public/img/pfp.webp`.
  *
- * That file is a 832x1071 fully-opaque photo (alpha channel is 100% opaque),
- * so it renders as a hard-edged rectangle on the near-black page. It is NOT
- * a cutout and is not treated as one: no card, border, radius, or invented
- * background is wrapped around it. `object-fit: contain` keeps it uncropped
- * and undistorted.
+ * That file is an 832x910 fully-opaque photo, so it renders as a hard-edged
+ * rectangle on the near-black page. It is NOT a cutout and is not treated
+ * as one: no card, border, radius, or invented background is wrapped
+ * around it. `object-fit: contain` keeps it uncropped and undistorted.
  *
  * To use a real cutout later, drop the transparent PNG/WebP into `public/img`
  * and change ONLY `src` below — the layout does not need to change.
  */
 export const portrait = {
   /**
-   * WebP, generated from pfp.png at the same pixel size. The PNG stays on disk
-   * as the onError fallback, so a bad encode degrades to the original instead
-   * of a broken-image glyph.
+   * WebP, converted from the supplied SRIJAN_A_GUPTA.png (1716x1876) and
+   * resized to 832px wide. No PNG fallback is kept on disk, so
+   * `fallbackSrc` is empty — AboutPortrait skips its retry when unset.
    */
   src: "/img/pfp.webp",
-  fallbackSrc: "/img/pfp.png",
+  fallbackSrc: "",
   alt: "Srijan Gupta",
   /**
    * Fixed by the asset, not by layout: the box the portrait is allowed to
    * occupy. `contain` fills this without cropping or distorting.
    */
   width: 832,
-  height: 1071,
+  height: 910,
 };
 
 /** Section headings, kept together so the page order is readable at a glance. */

@@ -35,7 +35,10 @@ const staticRoutes = [
 ];
 
 /* Case studies sit below the listing that links to them. */
-const projectRoutes = publishedProjects({ prod: true }).map((project) => ({
+const projectRoutes = publishedProjects({ prod: true })
+  .slice()
+  .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
+  .map((project) => ({
   path: `/portfolio/${project.slug}`,
   priority: "0.6",
   changefreq: "yearly",

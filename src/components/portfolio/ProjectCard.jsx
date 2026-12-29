@@ -26,7 +26,9 @@ export function ProjectCard({ project, eager = false, className }) {
           <MediaFigure
             src={project.cover}
             /* The caption below already names the project, so the cover is
-               decorative here; a descriptive alt would be announced twice. */
+               decorative here; a descriptive alt would be announced twice.
+               Default cover fit fills the 16/9 card frame edge-to-edge
+               (top-centered), leaving no empty strip under the shot. */
             alt=""
             variant="card"
             radius="sm"

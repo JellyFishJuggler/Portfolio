@@ -39,23 +39,21 @@ export const site = {
   description:
     "Srijan Gupta — AI/ML Engineer building machine learning systems and interfaces.",
   /**
-   * The portrait, in WebP — same 832x1071 pixels as the PNG it was made from,
-   * so nothing is upscaled and the home tile's bottom-anchored crop is
-   * unchanged. 45 kB instead of 1.19 MB.
-   *
-   * The alpha channel is carried whenever the source has one; this particular
-   * PNG is fully opaque, so the encoder omits an empty channel. `pfp.png`
-   * stays on disk and is what PhotoCard falls back to if this file ever fails
-   * to load.
+   * The portrait, in WebP — converted from the supplied SRIJAN_A_GUPTA.png
+   * (1716x1876) and resized to 832x910, so it is never upscaled. 55 kB
+   * instead of 2.9 MB. There is no PNG fallback on disk any more, so
+   * `photoFallback` is empty and PhotoCard simply gives up quietly if
+   * the WebP ever fails to load.
    */
   photo: "/img/pfp.webp",
-  photoFallback: "/img/pfp.png",
+  photoFallback: "",
   /**
-   * Resume. The PDF lives at public/resume/SRIJAN_RESUME.pdf and is served
-   * from /resume/SRIJAN_RESUME.pdf by Vite. Opens in a new tab so the
-   * browser's own PDF viewer or download prompt handles it.
+   * Resume. There is no resume page/route: this is a direct link to the
+   * local PDF at public/resume/RESUME_SRIJAN_ANAND_GUPTA.pdf, opened in a
+   * new tab so the browser's built-in PDF viewer (the system handler)
+   * displays it.
    */
-  resume: "/resume/SRIJAN_RESUME.pdf",
+  resume: "/resume/RESUME_SRIJAN_ANAND_GUPTA.pdf",
   /**
    * Skills in marquee order. A name present in SKILL_LOGOS renders as a
    * brand mark; anything else falls back to its text label, which is how
@@ -69,7 +67,7 @@ export const site = {
     email: "guptasrijan85@gmail.com",
     phone: "(+91) 8510888675",
     /** E.164 form, used for the `tel:` href. */
-    phoneHref: "tel:+9185108888675",
+    phoneHref: "tel:+918510888675",
     /**
      * Social profiles are labelled by platform, not by username: the
      * footer is a directory of where to find me, and a handle adds nothing

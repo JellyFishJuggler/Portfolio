@@ -1,9 +1,18 @@
+.photo {
+  overflow: hidden;
+}
+
 .photo img {
+  display: block;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: bottom;
+  /* Face-centered crop: the face sits right of center in the source, so
+     62% horizontally centers it in the landscape tile; 38% vertically
+     keeps comfortable headroom above the hair while leaving the chin,
+     neck, and collar clear of the bottom edge. */
+  object-position: 62% 38%;
   filter: grayscale(1) contrast(1.05);
 }

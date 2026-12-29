@@ -3,7 +3,9 @@ import styles from "./ProjectHeader.module.css";
 
 const LINKS = [
   ["github", "GitHub"],
-  ["demo", "Live demo"],
+  ["demo", "Live Demo"],
+  ["api", "Backend API"],
+  ["video", "Video Demo"],
   ["report", "Report"],
 ];
 

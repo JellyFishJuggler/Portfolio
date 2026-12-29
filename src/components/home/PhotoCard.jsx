@@ -4,7 +4,8 @@ import { cx } from "../../utils/cx";
 import styles from "./PhotoCard.module.css";
 
 /**
- * Portrait tile. Grayscale, subject bottom-aligned.
+ * Portrait tile. Grayscale, face-centered via object-position so the
+ * crop keeps the head, chin, and collar comfortably in frame.
  *
  * The <img> is marked as an intro task: the home intro waits for it to decode
  * rather than for an arbitrary delay, and this is the only bitmap on the page.

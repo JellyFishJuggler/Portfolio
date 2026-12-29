@@ -2,8 +2,11 @@
   position: absolute;
   left: var(--card-pad);
   bottom: var(--card-pad);
+  overflow: hidden;
+  overflow: clip;
   font-size: var(--fs-card-label);
   font-weight: var(--w-regular);
+  line-height: 1.2;
   letter-spacing: var(--track-label);
 }
 

@@ -2,8 +2,7 @@ import { ProjectCard } from "./ProjectCard";
 import styles from "./ProjectGrid.module.css";
 
 /**
- * Two-column listing. A trailing odd card stays in its own column rather
- * than stretching across the row.
+ * Two-column listing on desktop, one column on mobile.
  *
  * @param {object} props
  * @param {object[]} props.projects - already-ordered, already-filtered entries

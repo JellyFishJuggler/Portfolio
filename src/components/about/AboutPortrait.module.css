@@ -23,6 +23,7 @@
      sticky, without distorting: `contain` does the fitting. */
   height: var(--about-portrait-max-h);
   object-fit: contain;
+  object-position: top center;
   /* No frame of any kind. The asset is an opaque rectangle and is shown
      as-is rather than dressed up as a cutout. */
   border: 0;

@@ -31,9 +31,14 @@
 }
 
 .media {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Top-center, never center: a cover crop eats the bottom (and only
+     a sliver of the sides) of the frame first, so titles/toolbars at
+     the top of a screenshot are never sliced off. */
+  object-position: top center;
 }
 
 .contain .media {

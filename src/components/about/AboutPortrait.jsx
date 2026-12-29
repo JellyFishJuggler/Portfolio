@@ -31,11 +31,13 @@ export function AboutPortrait() {
           loading="eager"
           decoding="async"
           onError={(event) => {
-            /* One retry against the PNG the WebP was made from. React reuses
-               the node, so the guard keeps a genuinely missing file from
-               looping. */
+            /* One retry against the fallback, when one is configured. React
+               reuses the node, so the guard keeps a genuinely missing file
+               from looping. */
             const img = event.currentTarget;
-            if (img.src.endsWith(portrait.src)) img.src = portrait.fallbackSrc;
+            if (portrait.fallbackSrc && img.src.endsWith(portrait.src)) {
+              img.src = portrait.fallbackSrc;
+            }
           }}
         />
       </div>

@@ -58,7 +58,7 @@ export default function Home() {
               fallbackSrc={site.photoFallback}
               alt={site.name}
               width={832}
-              height={1071}
+              height={910}
             />
           }
           ticker={<StackTicker items={site.stack} />}
