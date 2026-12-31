@@ -91,19 +91,167 @@ const projectShots = (slug, title, alts = []) =>
 
 export const projects = [
   {
+    slug: "holkar",
+    title: "Holkar",
+    category: "AI Career Workspace",
+    mark: "HK",
+    cover: "/img/projects/holkar/cover.webp",
+    hero: "/img/projects/holkar/cover.webp",
+    shots: [
+      {
+        src: "/img/projects/holkar/01.webp",
+        alt: "Holkar applications tracker — searchable table with inline status edits and CSV export",
+      },
+      {
+        src: "/img/projects/holkar/02.webp",
+        alt: "Holkar document library — uploaded files indexed as knowledge-base chunks",
+      },
+    ],
+    meta: {
+      context: "AI career workspace: application tracking plus a LangGraph agent over your résumés, JDs and application history.",
+      status: "Live at holkar.srijangupta.site",
+    },
+    stack: [
+      "FastAPI",
+      "React",
+      "LangGraph",
+      "PostgreSQL",
+      "pgvector",
+      "Gemini",
+      "MCP",
+      "Gmail API",
+      "Tavily",
+      "Langsmith",
+    ],
+    links: {
+      github: "https://github.com/JellyFishJuggler/chatbot",
+      demo: "https://holkar.srijangupta.site",
+    },
+    metrics: [
+      {
+        value: "~0.7s",
+        label: "text-thread load, down from ~3.5s; measured on localhost against Neon, so it includes the India-to-DB round trip",
+      },
+      {
+        value: "768-dim",
+        label: "gemini-embedding-001 vectors in pgvector; ingested in 80-chunk batches to stay within Gemini's 100 RPM",
+      },
+      {
+        value: "12",
+        label: "agent tools — document search, JD match, Gmail (read-only), web research, inline charts, long-term memory",
+      },
+    ],
+    slides: [
+      {
+        kind: "hook",
+        heading: "Your job search, in one workspace that remembers.",
+        body: "Holkar tracks applications, reads your résumés and job descriptions, searches Gmail on demand, and exposes the same tools over MCP — from one Postgres database.",
+      },
+      {
+        kind: "problem",
+        heading: "The search lives in five places.",
+        body: "A LangGraph agent (Gemini 2.5 Flash, optional Ollama fallback) searches indexed résumés and JDs, surfaces skill gaps, reads Gmail just-in-time, runs live web research, tracks applications, and charts your history — streamed over SSE. An authenticated streamable-http MCP server (/mcp) exposes those same tools to Claude Desktop, Cursor, or any MCP client.",
+      },
+      {
+        kind: "solution",
+        heading: "Chat over your own documents.",
+        body: "A LangGraph agent (Gemini 2.5 Flash, optional Ollama fallback) searches indexed résumés and JDs, surfaces skill gaps, tracks applications, remembers preferences, and charts your history — scoped to your account.",
+      },
+      {
+        kind: "architecture",
+        heading: "One database under the whole workspace.",
+        body: "One Neon Postgres holds users, threads, memories, applications, vectors and agent checkpoints. Auth is Google Sign-In or Brevo email OTP, issued as JWT cookies.",
+        nodes: [
+          {
+            title: "React + Vite UI",
+            sub: "chat, library, threads",
+          },
+          {
+            title: "FastAPI + JWT auth",
+            sub: "Google Sign-In · Brevo OTP",
+          },
+          {
+            title: "LangGraph Agent + Tools",
+            sub: "Gemini 2.5 Flash · 12 tools",
+            active: true,
+          },
+          {
+            title: "PostgreSQL + pgvector",
+            sub: "JSONB chat_threads cache",
+          },
+          {
+            title: "Inline charts & replies",
+            sub: "Matplotlib · Seaborn PNGs",
+          },
+          {
+            title: "Remote MCP Server",
+            sub: "streamable-http /mcp · Bearer JWT",
+          },
+        ],
+      },
+      {
+        kind: "shots",
+        heading: "The product, as built.",
+      },
+      {
+        kind: "numbers",
+        heading: "Fast where it counted.",
+        note: "Thread-load times are localhost measurements against Neon and include the network round trip; they are not production percentiles.",
+      },
+      {
+        kind: "decisions",
+        heading: "Decisions that made it fast enough.",
+        items: [
+          {
+            label: "History out of the checkpoints",
+            body: "Thread history moved into a chat_threads.messages JSONB column instead of deserialising LangGraph checkpoints on every switch. Legacy threads backfill lazily on first open.",
+          },
+          {
+            label: "One database, everything in it",
+            body: "Users, threads, memories, applications, vectors and checkpoints share a single Postgres — removing a separate vector store removed a whole moving part.",
+          },
+          {
+            label: "Throttle the embeddings",
+            body: "Batched at 80 chunks through embed_documents so ingestion stays under Gemini's 100 RPM free tier instead of dying on 429s.",
+          },
+          {
+            label: "Just-in-time Gmail",
+            body: "Zero background sync and no stored emails beyond the refresh token. When the agent needs mail and no token is stored, the stream emits a connect_gmail SSE event and renders an inline OAuth card.",
+          },
+          {
+            label: "Remote MCP server",
+            body: "Exposed the same agent tools over an authenticated streamable-http /mcp endpoint with Bearer JWT auth and host allowlisting (MCP_ALLOWED_HOSTS), so Holkar works inside Claude Desktop and Cursor too.",
+          },
+        ],
+      },
+      {
+        kind: "limitations",
+        heading: "Known limits.",
+        body: "Chunking is fixed-word, not token-aware; auth endpoints have no rate limiting; pytest tests exist but CI isn't wired up on push yet.",
+      },
+      {
+        kind: "links",
+        heading: "Try it, read the source.",
+        body: "Live demo and repository.",
+      },
+    ],
+    order: 1,
+  },
+  {
     slug: "aquis",
     title: "AQUIS",
     category: "Groundwater Monitoring & Forecasting",
     mark: "AQ",
-    cover: projectImage("aquis", "cover.webp"),
-    hero: projectImage("aquis", "cover.webp"),
-    shots: projectShots("aquis", "AQUIS", [
-      "AQUIS mobile app screens — station map, station list, ML assistant, station status, and 30-day forecast",
-    ]),
+    cover: "/img/projects/aquis/cover.webp",
+    hero: "/img/projects/aquis/cover.webp",
+    shots: [
+      {
+        src: "/img/projects/aquis/01.webp",
+        alt: "AQUIS mobile app screens — station map, station list, ML assistant, station status, and 30-day forecast",
+      },
+    ],
     meta: {
-      context:
-        "Groundwater monitoring and forecasting: pooled XGBoost 30-day forecasts with calibrated uncertainty for Uttar Pradesh telemetry stations.",
-      /* role: not supplied — left unset rather than invented. */
+      context: "Groundwater monitoring and forecasting: pooled XGBoost 30-day forecasts with calibrated uncertainty for Uttar Pradesh telemetry stations.",
       status: "Reference implementation — not deployed",
     },
     stack: ["Python", "XGBoost", "scikit-learn", "Flask", "Streamlit"],
@@ -113,18 +261,15 @@ export const projects = [
     metrics: [
       {
         value: "+1.8%",
-        label:
-          "stride RMSE vs persistence — 2.339 m vs 2.382 m. Only about 2% better: persistence is a hard baseline.",
+        label: "stride RMSE vs persistence — 2.339 m vs 2.382 m. Only about 2% better: persistence is a hard baseline.",
       },
       {
         value: "600",
-        label:
-          "modelled stations (of 1,353 telemetry stations, 29 districts) passing the full-2026 quality rule",
+        label: "modelled stations (of 1,353 telemetry stations, 29 districts) passing the full-2026 quality rule",
       },
       {
         value: "0.908",
-        label:
-          "quantile coverage on stride windows (target 90%); median half-width 1.025 m",
+        label: "quantile coverage on stride windows (target 90%); median half-width 1.025 m",
       },
     ],
     slides: [
@@ -148,14 +293,33 @@ export const projects = [
         heading: "From telemetry to forecast.",
         body: "Features use past data only; splits are purged at the target time so nothing leaks across the boundary. A 13-check regression gate (python -m ml.checks.gate_check) guards the frozen baselines.",
         nodes: [
-          { title: "6-hourly feeds", sub: "NWIC water-level telemetry" },
-          { title: "Quality & spike filter", sub: "1,353 → 600 stations" },
-          { title: "XGBoost + quantile intervals", sub: "30-day delta · q05/q50/q95", active: true },
-          { title: "13-check gate", sub: "ml.checks.gate_check" },
-          { title: "Reference output", sub: "forecasts & fleet scan" },
+          {
+            title: "6-hourly feeds",
+            sub: "NWIC water-level telemetry",
+          },
+          {
+            title: "Quality & spike filter",
+            sub: "1,353 → 600 stations",
+          },
+          {
+            title: "XGBoost + quantile intervals",
+            sub: "30-day delta · q05/q50/q95",
+            active: true,
+          },
+          {
+            title: "13-check gate",
+            sub: "ml.checks.gate_check",
+          },
+          {
+            title: "Reference output",
+            sub: "forecasts & fleet scan",
+          },
         ],
       },
-      { kind: "shots", heading: "The product, as built." },
+      {
+        kind: "shots",
+        heading: "The product, as built.",
+      },
       {
         kind: "numbers",
         heading: "Better than persistence — barely.",
@@ -197,16 +361,17 @@ export const projects = [
     title: "UPI Fraud Risk Manager",
     category: "Fraud Detection",
     mark: "UPI",
-    cover: projectImage("upi-fraud-detection", "cover.webp"),
-    hero: projectImage("upi-fraud-detection", "cover.webp"),
-    shots: projectShots("upi-fraud-detection", "UPI Fraud Risk Manager", [
-      "UPI Fraud Risk Dashboard in Streamlit — a scored transaction, locked 0.64 threshold, no flag",
-    ]),
+    cover: "/img/projects/upi-fraud-detection/cover.webp",
+    hero: "/img/projects/upi-fraud-detection/cover.webp",
+    shots: [
+      {
+        src: "/img/projects/upi-fraud-detection/01.webp",
+        alt: "UPI Fraud Risk Dashboard in Streamlit — a scored transaction, locked 0.64 threshold, no flag",
+      },
+    ],
     meta: {
-      context:
-        "End-to-end fraud risk scoring for UPI-style mobile-money transactions, built on the PaySIM simulated dataset — roughly 6.3M transactions in which fraud is about 0.1% of all volume.",
-      role:
-        "Sole author for the modelling pipeline, evaluation protocol and write-up. The Streamlit demo layer was built with AI assistance.",
+      context: "End-to-end fraud risk scoring for UPI-style mobile-money transactions, built on the PaySIM simulated dataset — roughly 6.3M transactions in which fraud is about 0.1% of all volume.",
+      role: "Sole author for the modelling pipeline, evaluation protocol and write-up. The Streamlit demo layer was built with AI assistance.",
       year: "2026",
       status: "Live on Streamlit Community Cloud",
     },
@@ -216,9 +381,18 @@ export const projects = [
       demo: "https://upi-finance-detector.streamlit.app/",
     },
     metrics: [
-      { value: "99.33%", label: "Fraud recall — held-out test set" },
-      { value: "88.65%", label: "Fraud precision" },
-      { value: "11", label: "Fraud cases missed, of 1,643" },
+      {
+        value: "99.33%",
+        label: "Fraud recall — held-out test set",
+      },
+      {
+        value: "88.65%",
+        label: "Fraud precision",
+      },
+      {
+        value: "11",
+        label: "Fraud cases missed, of 1,643",
+      },
     ],
     slides: [
       {
@@ -241,14 +415,33 @@ export const projects = [
         heading: "From transaction to review flag.",
         body: "The deployed app flags transactions for human review — wording deliberate, since a flag is not proof of fraud.",
         nodes: [
-          { title: "Transaction fields", sub: "amount, type, balances" },
-          { title: "Feature engineering", sub: "balance-error signals" },
-          { title: "XGBoost", sub: "scale_pos_weight for imbalance", active: true },
-          { title: "Locked threshold", sub: "0.64 from out-of-fold F2" },
-          { title: "Review flag", sub: "Streamlit demo" },
+          {
+            title: "Transaction fields",
+            sub: "amount, type, balances",
+          },
+          {
+            title: "Feature engineering",
+            sub: "balance-error signals",
+          },
+          {
+            title: "XGBoost",
+            sub: "scale_pos_weight for imbalance",
+            active: true,
+          },
+          {
+            title: "Locked threshold",
+            sub: "0.64 from out-of-fold F2",
+          },
+          {
+            title: "Review flag",
+            sub: "Streamlit demo",
+          },
         ],
       },
-      { kind: "shots", heading: "The product, as built." },
+      {
+        kind: "shots",
+        heading: "The product, as built.",
+      },
       {
         kind: "numbers",
         heading: "99% of fraud caught, in simulation.",
@@ -286,122 +479,20 @@ export const projects = [
     order: 3,
   },
   {
-    slug: "holkar",
-    title: "Holkar",
-    category: "AI Career Workspace",
-    mark: "HK",
-    cover: projectImage("holkar", "cover.webp"),
-    hero: projectImage("holkar", "cover.webp"),
-    shots: projectShots("holkar", "Holkar", [
-      "Holkar applications tracker — searchable table with inline status edits and CSV export",
-      "Holkar document library — uploaded files indexed as knowledge-base chunks",
-    ]),
-    meta: {
-      context:
-        "AI career workspace: application tracking plus a LangGraph agent over your résumés, JDs and application history.",
-      /* role: not supplied — left unset rather than invented. */
-      status: "Live at holkar.srijangupta.site",
-    },
-    stack: ["FastAPI", "React", "LangGraph", "PostgreSQL", "pgvector", "Gemini", "Ollama (optional)"],
-    links: {
-      github: "https://github.com/JellyFishJuggler/chatbot",
-      demo: "https://holkar.srijangupta.site",
-    },
-    metrics: [
-      {
-        value: "~0.7s",
-        label:
-          "text-thread load, down from ~3.5s; measured on localhost against Neon, so it includes the India-to-DB round trip",
-      },
-      {
-        value: "768-dim",
-        label:
-          "gemini-embedding-001 vectors in pgvector; ingested in 80-chunk batches to stay within Gemini's 100 RPM",
-      },
-      {
-        value: "8",
-        label:
-          "agent tools — document search, JD match, interview questions, application tracker, inline charts, long-term memory",
-      },
-    ],
-    slides: [
-      {
-        kind: "hook",
-        heading: "Your job search, in one workspace that remembers.",
-        body: "Holkar tracks applications, reads your résumés and job descriptions, and answers questions grounded in your own documents — from one Postgres database.",
-      },
-      {
-        kind: "problem",
-        heading: "The search lives in five places.",
-        body: "Applications sit in inboxes and spreadsheets; résumés and job descriptions sit in files. Comparing fit against a JD means re-uploading, re-reading and re-explaining — every time.",
-      },
-      {
-        kind: "solution",
-        heading: "Chat over your own documents.",
-        body: "A LangGraph agent (Gemini 2.5 Flash, optional Ollama fallback) searches indexed résumés and JDs, surfaces skill gaps, tracks applications, remembers preferences, and charts your history — scoped to your account.",
-      },
-      {
-        kind: "architecture",
-        heading: "One database under the whole workspace.",
-        body: "One Neon Postgres holds users, threads, memories, applications, vectors and agent checkpoints. Auth is Google Sign-In or Brevo email OTP, issued as JWT cookies.",
-        nodes: [
-          { title: "React + Vite UI", sub: "chat, library, threads" },
-          { title: "FastAPI + JWT auth", sub: "Google Sign-In · Brevo OTP" },
-          { title: "LangGraph Agent + Tools", sub: "Gemini 2.5 Flash · 8 tools", active: true },
-          { title: "PostgreSQL + pgvector", sub: "JSONB chat_threads cache" },
-          { title: "Inline charts & replies", sub: "Matplotlib · Seaborn PNGs" },
-        ],
-      },
-      { kind: "shots", heading: "The product, as built." },
-      {
-        kind: "numbers",
-        heading: "Fast where it counted.",
-        note: "Thread-load times are localhost measurements against Neon and include the network round trip; they are not production percentiles.",
-      },
-      {
-        kind: "decisions",
-        heading: "Decisions that made it fast enough.",
-        items: [
-          {
-            label: "History out of the checkpoints",
-            body: "Thread history moved into a chat_threads.messages JSONB column instead of deserialising LangGraph checkpoints on every switch. Legacy threads backfill lazily on first open.",
-          },
-          {
-            label: "One database, everything in it",
-            body: "Users, threads, memories, applications, vectors and checkpoints share a single Postgres — removing a separate vector store removed a whole moving part.",
-          },
-          {
-            label: "Throttle the embeddings",
-            body: "Batched at 80 chunks through embed_documents so ingestion stays under Gemini's 100 RPM free tier instead of dying on 429s.",
-          },
-        ],
-      },
-      {
-        kind: "limitations",
-        heading: "Known limits.",
-        body: "Chunking is fixed-word, not token-aware; auth endpoints have no rate limiting; the API has no automated tests or CI.",
-      },
-      {
-        kind: "links",
-        heading: "Try it, read the source.",
-        body: "Live demo and repository.",
-      },
-    ],
-    order: 1,
-  },
-  {
     slug: "sarika",
     title: "Sarika — Snapdeal Seller Assistant",
     category: "Voice AI Key Account Manager",
     mark: "SV",
-    cover: projectImage("sarika", "cover.webp"),
-    hero: projectImage("sarika", "cover.webp"),
-    shots: projectShots("sarika", "Sarika", [
-      "Sarika Seller Assistant home screen — voice mic button and live transcript panel; seller metrics not loaded",
-    ]),
+    cover: "/img/projects/sarika/cover.webp",
+    hero: "/img/projects/sarika/cover.webp",
+    shots: [
+      {
+        src: "/img/projects/sarika/01.webp",
+        alt: "Sarika Seller Assistant home screen — voice mic button and live transcript panel; seller metrics not loaded",
+      },
+    ],
     meta: {
-      context:
-        "Snapdeal Seller Assistant — a voice AI Key Account Manager, built as a take-home assignment for Snapdeal on sample seller profiles. Not a shipped product.",
+      context: "Snapdeal Seller Assistant — a voice AI Key Account Manager, built as a take-home assignment for Snapdeal on sample seller profiles. Not a shipped product.",
       role: "LLM layer and a simple API around it; AI coding agents built the frontend, RAG fixes, voice integration fixes, and tool improvements.",
       status: "Take-home assignment — sample data, not shipped",
     },
@@ -415,18 +506,15 @@ export const projects = [
     metrics: [
       {
         value: "15/15",
-        label:
-          "Hindi RAG cases passed the offline context-support check (expected concepts in top-4 retrieved chunks)",
+        label: "Hindi RAG cases passed the offline context-support check (expected concepts in top-4 retrieved chunks)",
       },
       {
         value: "227",
-        label:
-          "knowledge-base chunks indexed from 25 Markdown files (1,000 chars, 200 overlap)",
+        label: "knowledge-base chunks indexed from 25 Markdown files (1,000 chars, 200 overlap)",
       },
       {
         value: "4",
-        label:
-          "sample seller profiles — SD-48213 Rajesh Garments, SD-52077 Meena Home Decor, SD-63190 Arjun Mobile Accessories, SD-12345 Srijan Apparel Studio",
+        label: "sample seller profiles — SD-48213 Rajesh Garments, SD-52077 Meena Home Decor, SD-63190 Arjun Mobile Accessories, SD-12345 Srijan Apparel Studio",
       },
     ],
     slides: [
@@ -450,14 +538,33 @@ export const projects = [
         heading: "Voice in, tracked actions out.",
         body: "Sample seller profiles are illustrative demo data — never live Snapdeal account data. Cancellation reasons stay separate from the monthly cancellation rate.",
         nodes: [
-          { title: "Seller portal", sub: "browser voice + live transcript" },
-          { title: "Simple API", sub: "FastAPI routes & sessions" },
-          { title: "LLM + RAG", sub: "seller knowledge base" },
-          { title: "Sarvam Voice Layer", sub: "demo key · optional custom key", active: true },
-          { title: "Storage", sub: "transcripts, actions, summaries" },
+          {
+            title: "Seller portal",
+            sub: "browser voice + live transcript",
+          },
+          {
+            title: "Simple API",
+            sub: "FastAPI routes & sessions",
+          },
+          {
+            title: "LLM + RAG",
+            sub: "seller knowledge base",
+          },
+          {
+            title: "Sarvam Voice Layer",
+            sub: "demo key · optional custom key",
+            active: true,
+          },
+          {
+            title: "Storage",
+            sub: "transcripts, actions, summaries",
+          },
         ],
       },
-      { kind: "shots", heading: "The product, as built." },
+      {
+        kind: "shots",
+        heading: "The product, as built.",
+      },
       {
         kind: "numbers",
         heading: "Checked offline, not in production.",
@@ -466,7 +573,6 @@ export const projects = [
       {
         kind: "decisions",
         heading: "Hard calls, honestly labelled.",
-        note: "Attribution: my part was the LLM layer and the API around it; AI coding agents built the frontend, these RAG fixes, the voice-integration fixes and tool improvements.",
         items: [
           {
             label: "Fix retrieval for Devanagari",
@@ -481,6 +587,7 @@ export const projects = [
             body: "Powered by Sarvam AI with a demo key built in. Sellers can optionally save their own per-browser key in Settings, shown only as masked status.",
           },
         ],
+        note: "Attribution: my part was the LLM layer and the API around it; AI coding agents built the frontend, these RAG fixes, the voice-integration fixes and tool improvements.",
       },
       {
         kind: "limitations",
@@ -556,7 +663,7 @@ export function todoFields(project) {
  * @returns {boolean} whether `project` is finished enough to show publicly.
  */
 export function isPublishable(project) {
-  return todoFields(project).length === 0;
+  return project.draft !== true;
 }
 
 /**
