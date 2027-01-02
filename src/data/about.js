@@ -26,18 +26,9 @@
  * and change ONLY `src` below — the layout does not need to change.
  */
 export const portrait = {
-  /**
-   * WebP, converted from the supplied SRIJAN_A_GUPTA.png (1716x1876) and
-   * resized to 832px wide. No PNG fallback is kept on disk, so
-   * `fallbackSrc` is empty — AboutPortrait skips its retry when unset.
-   */
   src: "/img/pfp.webp",
   fallbackSrc: "",
   alt: "Srijan Gupta",
-  /**
-   * Fixed by the asset, not by layout: the box the portrait is allowed to
-   * occupy. `contain` fills this without cropping or distorting.
-   */
   width: 832,
   height: 910,
 };
@@ -53,15 +44,13 @@ export const headings = {
  * Current direction. Leads with AI/ML and Data Science; the product-design
  * background is named as something that shaped the approach, not as the role.
  */
-export const intro =
-  "I'm Srijan Gupta — a Computer Science student focused on AI/ML, Data Science, and building intelligent systems. I come from a product design background, which taught me to think deeply about users, systems, and how technology is experienced. Today, my focus is on machine learning and data-driven problem solving — learning, experimenting, and building projects that combine technical depth with thoughtful product thinking.";
+export const intro = "I'm Srijan Gupta — a Computer Science student focused on AI/ML, Data Science, and building intelligent systems. I come from a product design background, which taught me to think deeply about users, systems, and how technology is experienced. Today, my focus is on machine learning and data-driven problem solving — learning, experimenting, and building projects that combine technical depth with thoughtful product thinking.";
 
 /**
  * Bridge into the historical sections. Deliberately muted and secondary:
  * this is the "what came before" signal, not a second hero statement.
  */
-export const careerTransition =
-  "Before moving deeper into AI/ML, I worked across product design, UI/UX, and visual production. That background still shapes how I build — but my focus today is data, machine learning, and intelligent systems.";
+export const careerTransition = "Before moving deeper into AI/ML, I worked across product design, UI/UX, and visual production. That background still shapes how I build — but my focus today is data, machine learning, and intelligent systems.";
 
 /**
  * Verbatim feedback from previous design work. Presented as archival
@@ -70,23 +59,19 @@ export const careerTransition =
  */
 export const testimonials = [
   {
-    quote:
-      "Srijan is a very fun person to work with and brought enthusiasm to our team. Throughout our time working together, he demonstrated strong design thinking and collaboration skills. Beyond his technical talent, he is a fantastic collaborator who takes feedback constructively and elevates projects with his designs.",
+    quote: "Srijan is a very fun person to work with and brought enthusiasm to our team. Throughout our time working together, he demonstrated strong design thinking and collaboration skills. Beyond his technical talent, he is a fantastic collaborator who takes feedback constructively and elevates projects with his designs.",
     attribution: "Silver Crane Studios",
   },
   {
-    quote:
-      "Srijan designed our web pages with great attention to detail and patience. He was extremely cooperative throughout the process and handled every request calmly and professionally. The final outcome reflected a clear understanding of our brand.",
-    attribution: "Zerra's Makeovers",
+    quote: "Srijan designed our web pages with great attention to detail and patience. He was extremely cooperative throughout the process and handled every request calmly and professionally. The final outcome reflected a clear understanding of our brand.",
+    attribution: "Zehra's Makeovers",
   },
   {
-    quote:
-      "Working with Srijan was a great experience. He approached our project with care, quickly implemented feedback, and created a seamless user experience that made navigating the site effortless. The turnaround time exceeded expectations, and his designs truly supported the impact we aimed to make.",
+    quote: "Working with Srijan was a great experience. He approached our project with care, quickly implemented feedback, and created a seamless user experience that made navigating the site effortless. The turnaround time exceeded expectations, and his designs truly supported the impact we aimed to make.",
     attribution: "Collective Networks",
   },
   {
-    quote:
-      "Srijan approaches design with creativity and precision, translating abstract ideas into visually compelling solutions. Even as an intern, he delivered high-quality work and demonstrated strong potential. With continued polish, he's on track to consistently create impactful design outputs.",
+    quote: "Srijan approaches design with creativity and precision, translating abstract ideas into visually compelling solutions. Even as an intern, he delivered high-quality work and demonstrated strong potential. With continued polish, he's on track to consistently create impactful design outputs.",
     attribution: "Horizon9 — Advertising Agency",
   },
 ];
@@ -132,5 +117,4 @@ export const previousExperience = [
  * Product Design last — it reads as a foundation, not the headline.
  * MarqueeHeading repeats this string, so it carries the separators itself.
  */
-export const marquee =
-  "AI / ML – Data Science – Systems Thinking – Product Design";
+export const marquee = "AI / ML – Data Science – Systems Thinking – Product Design";
